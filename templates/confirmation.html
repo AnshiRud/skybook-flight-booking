@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Booking Confirmed{% endblock %}
+
+{% block content %}
+<div class="success-banner">&#10003; Booking Confirmed!</div>
+
+<div class="card">
+  <h2>Booking Summary</h2>
+
+  <div class="detail-row">
+    <span class="detail-label">Confirmation Number</span>
+    <span class="confirmation-number">{{ booking['confirmation_number'] }}</span>
+  </div>
+  <div class="detail-row">
+    <span class="detail-label">Flight Number</span>
+    <span class="badge">{{ booking['flight_number'] }}</span>
+  </div>
+  <div class="detail-row">
+    <span class="detail-label">Route</span>
+    <span>{{ booking['departure_city'] }} &rarr; {{ booking['arrival_city'] }}</span>
+  </div>
+  <div class="detail-row">
+    <span class="detail-label">Date &amp; Time</span>
+    <span>{{ booking['departure_date'] }} at {{ booking['departure_time'] }}</span>
+  </div>
+  <div class="detail-row">
+    <span class="detail-label">Passenger Name</span>
+    <span>{{ booking['passenger_name'] }}</span>
+  </div>
+  <div class="detail-row">
+    <span class="detail-label">Email</span>
+    <span>{{ booking['passenger_email'] }}</span>
+  </div>
+  <div class="detail-row">
+    <span class="detail-label">Number of Passengers</span>
+    <span>{{ booking['num_passengers'] }}</span>
+  </div>
+  <div class="detail-row">
+    <span class="detail-label">Total Price</span>
+    <span>${{ '%.2f'|format(booking['total_price']) }}</span>
+  </div>
+  <div class="detail-row">
+    <span class="detail-label">Total Carbon</span>
+    <span>
+      {% if booking['total_carbon'] is not none %}
+        {{ '%.2f'|format(booking['total_carbon']) }} kg CO₂
+      {% else %}
+        N/A
+      {% endif %}
+    </span>
+  </div>
+</div>
+
+<a href="{{ url_for('index') }}" class="btn-secondary">&larr; Book Another Flight</a>
+{% endblock %}

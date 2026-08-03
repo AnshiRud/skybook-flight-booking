@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Book Flight {{ flight['flight_number'] }}{% endblock %}
+
+{% block content %}
+<h1>Book Flight</h1>
+
+<div class="card flight-detail-card">
+  <h2>Flight Details</h2>
+  <div class="detail-row">
+    <span class="detail-label">Flight Number</span>
+    <span class="badge">{{ flight['flight_number'] }}</span>
+  </div>
+  <div class="detail-row">
+    <span class="detail-label">Route</span>
+    <span>{{ flight['departure_city'] }} &rarr; {{ flight['arrival_city'] }}</span>
+  </div>
+  <div class="detail-row">
+    <span class="detail-label">Date &amp; Time</span>
+    <span>{{ flight['departure_date'] }} at {{ flight['departure_time'] }}</span>
+  </div>
+  <div class="detail-row">
+    <span class="detail-label">Available Seats</span>
+    <span>{{ flight['available_seats'] }}</span>
+  </div>
+  <div class="detail-row">
+    <span class="detail-label">Price per Seat</span>
+    <span>${{ '%.2f'|format(flight['price_per_seat']) }}</span>
+  </div>
+  <div class="detail-row">
+    <span class="detail-label">CO&#8322; per Passenger</span>
+    <span>
+      {% if flight['carbon_kg_per_passenger'] is not none %}
+        {{ '%.2f'|format(flight['carbon_kg_per_passenger']) }} kg
+      {% else %}
+        N/A
+      {% endif %}
+    </span>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Passenger Details</h2>
+
+  {% if errors.get('general') %}
+  <div class="error-banner">{{ errors['general'] }}</div>
+  {% endif %}
+
+  <form method="POST" action="{{ url_for('book_flight', flight_id=flight['id']) }}">
+
+    <div class="form-group">
+      <label for="passenger_name">Passenger Name</label>
+      <input type="text" id="passenger_name" name="passenger_name"
+             required maxlength="100" placeholder="Full name"
+             value="{{ form_values.get('passenger_name', '') }}">
+      {% if errors.get('passenger_name') %}
+      <p class="error-msg">{{ errors['passenger_name'] }}</p>
+      {% endif %}
+    </div>
+
+    <div class="form-group">
+      <label for="passenger_email">Email Address</label>
+      <input type="email" id="passenger_email" name="passenger_email"
+             required maxlength="254" placeholder="you@example.com"
+             value="{{ form_values.get('passenger_email', '') }}">
+      {% if errors.get('passenger_email') %}
+      <p class="error-msg">{{ errors['passenger_email'] }}</p>
+      {% endif %}
+    </div>
+
+    <div class="form-group">
+      <label for="num_passengers">Number of Passengers</label>
+      <input type="number" id="num_passengers" name="num_passengers"
+             required min="1" max="9"
+             value="{{ form_values.get('num_passengers', '1') }}">
+      {% if errors.get('num_passengers') %}
+      <p class="error-msg">{{ errors['num_passengers'] }}</p>
+      {% endif %}
+    </div>
+
+    <p class="carbon-preview">Estimated Carbon:
+      <span id="carbon-display"
+            data-carbon-per-pax="{{ flight['carbon_kg_per_passenger'] or '' }}"
+            data-price-per-seat="{{ flight['price_per_seat'] }}">—</span>
+    </p>
+    <p class="price-preview">Estimated Total: <span id="price-display">—</span></p>
+
+    <button type="submit" class="btn">Book Flight</button>
+
+  </form>
+</div>
+
+<a href="{{ url_for('index') }}" class="btn-secondary">&larr; Back to Flights</a>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='booking.js') }}"></script>
+{% endblock %}

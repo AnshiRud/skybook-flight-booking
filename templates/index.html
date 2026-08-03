@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Flights{% endblock %}
+
+{% block content %}
+<h1>Available Flights</h1>
+<p class="subtitle">{{ flights|length }} flight(s) available</p>
+
+{% if not flights %}
+  <p class="no-flights">No flights available at this time.</p>
+{% else %}
+  <div class="table-wrapper">
+    <table class="flights-table">
+      <thead>
+        <tr>
+          <th>Flight No.</th>
+          <th>Route</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Seats</th>
+          <th>Price</th>
+          <th>CO₂/pax</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for flight in flights %}
+        <tr>
+          <td><span class="badge">{{ flight['flight_number'] }}</span></td>
+          <td>{{ flight['departure_city'] }} &rarr; {{ flight['arrival_city'] }}</td>
+          <td>{{ flight['departure_date'] }}</td>
+          <td>{{ flight['departure_time'] }}</td>
+          <td>{{ flight['available_seats'] }}</td>
+          <td>${{ '%.2f'|format(flight['price_per_seat']) }}</td>
+          <td>
+            {% if flight['carbon_kg_per_passenger'] is not none %}
+              {{ '%.2f'|format(flight['carbon_kg_per_passenger']) }} kg
+            {% else %}
+              N/A
+            {% endif %}
+          </td>
+          <td>
+            <a href="{{ url_for('book_flight', flight_id=flight['id']) }}" class="btn">Book Now</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Mobile card view -->
+  <div class="flight-cards">
+    {% for flight in flights %}
+    <div class="card flight-card">
+      <div class="flight-card-header">
+        <span class="badge">{{ flight['flight_number'] }}</span>
+        <span class="flight-price">${{ '%.2f'|format(flight['price_per_seat']) }}</span>
+      </div>
+      <p class="flight-route">{{ flight['departure_city'] }} &rarr; {{ flight['arrival_city'] }}</p>
+      <div class="flight-meta">
+        <span>{{ flight['departure_date'] }} at {{ flight['departure_time'] }}</span>
+        <span>{{ flight['available_seats'] }} seats</span>
+        <span>
+          {% if flight['carbon_kg_per_passenger'] is not none %}
+            {{ '%.2f'|format(flight['carbon_kg_per_passenger']) }} kg CO₂/pax
+          {% else %}
+            N/A CO₂
+          {% endif %}
+        </span>
+      </div>
+      <a href="{{ url_for('book_flight', flight_id=flight['id']) }}" class="btn">Book Now</a>
+    </div>
+    {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}
